@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Malam Berbintang</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --night-top: #050710;
+      --night-mid: #0a0f1f;
+      --night-bottom: #05060c;
+      --star: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.06), transparent 35%),
+        linear-gradient(180deg, var(--night-top) 0%, var(--night-mid) 45%, var(--night-bottom) 100%);
+      overflow: hidden;
+    }
+
+    /* ===== SKY ===== */
+    .sky {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .sky::before,
+    .sky::after {
+      content: "";
+      position: absolute;
+      inset: -50%;
+      background-image:
+        radial-gradient(1px 1px at 12% 18%, var(--star), transparent 60%),
+        radial-gradient(1px 1px at 35% 40%, var(--star), transparent 60%),
+        radial-gradient(1px 1px at 58% 12%, var(--star), transparent 60%),
+        radial-gradient(1px 1px at 80% 30%, var(--star), transparent 60%),
+        radial-gradient(1px 1px at 22% 70%, var(--star), transparent 60%),
+        radial-gradient(1px 1px at 46% 78%, var(--star), transparent 60%),
+        radial-gradient(1px 1px at 70% 60%, var(--star), transparent 60%),
+        radial-gradient(1px 1px at 88% 82%, var(--star), transparent 60%);
+      background-size: 220px 220px;
+      opacity: 0.8;
+      animation: twinkle 7s linear infinite;
+    }
+
+    .sky::after {
+      background-size: 280px 280px;
+      opacity: 0.5;
+      animation: twinkle 10s linear infinite reverse;
+    }
+
+    .stars {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(2px 2px at 15% 25%, rgba(255,255,255,.9), transparent 60%),
+        radial-gradient(1.5px 1.5px at 45% 15%, rgba(255,255,255,.8), transparent 60%),
+        radial-gradient(2px 2px at 65% 35%, rgba(255,255,255,.85), transparent 60%);
+      animation: pulse 4.5s ease-in-out infinite;
+      mix-blend-mode: screen;
+    }
+
+    /* ===== TEXT ===== */
+    .text-container {
+      position: relative;
+      min-height: 420px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+      padding: 0 1.5rem;
+    }
+
+    .paragraph {
+      position: absolute;
+      text-align: center;
+      font-size: clamp(1rem, 2vw, 1.8rem);
+      line-height: 1.8;
+      letter-spacing: 0.025em;
+      max-width: 70vw;
+      width: 70vw;
+      text-shadow: 0 0 12px rgba(255,255,255,.4);
+      opacity: 0;
+      white-space: normal;
+      word-break: break-word;
+
+      animation-name: fadeInOut;
+      animation-timing-function: ease-in-out;
+      animation-fill-mode: forwards;
+    }
+
+    /* Khusus multiline */
+    .paragraph.multiline {
+      text-align: left;
+      line-height: 2;
+    }
+
+    .paragraph.multiline.center {
+      text-align: center;
+    }
+
+    .credit {
+      display: block;
+      margin-top: 1rem;
+      font-size: 0.85em;
+      color: rgba(255, 255, 255, 0.55);
+      letter-spacing: 0.12em;
+      text-shadow: 0 0 6px rgba(255,255,255,.25);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @keyframes fadeInOut {
+      0%   { opacity: 0; transform: translateY(12px); }
+      10%  { opacity: 1; transform: translateY(0); }
+      90%  { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-12px); }
+    }
+
+    @keyframes twinkle {
+      0%,100% { opacity:.5 }
+      50% { opacity:1 }
+    }
+
+    @keyframes pulse {
+      0%,100% { opacity:.7 }
+      50% { opacity:1 }
+    }
+
+    /* ===== COMET ===== */
+    .comet {
+      position: fixed;
+      width: 2px;
+      height: 2px;
+      background: radial-gradient(circle, white, transparent 70%);
+      box-shadow: 0 0 8px rgba(255,255,255,.8);
+      pointer-events: none;
+    }
+
+    @keyframes shootComet {
+      to {
+        transform: translate(var(--tx), var(--ty)) scale(.5);
+        opacity: 0;
+      }
+    }
+
+    /* ===== START OVERLAY ===== */
+    @keyframes overlayPulse {
+      0%,100% { opacity: .5 }
+      50% { opacity: 1 }
+    }
+  </style>
+</head>
+<body>
+  <!-- CLICK TO START OVERLAY -->
+  <div id="startOverlay" style="
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    place-items: center;
+    background: rgba(5,7,16,0.95);
+    cursor: pointer;
+  ">
+    <div style="
+      color: rgba(255,255,255,.85);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-size: clamp(0.9rem, 2vw, 1.2rem);
+      animation: overlayPulse 2.5s ease-in-out infinite;
+    ">
+      Tap anywhere to begin
+    </div>
+  </div>
+
+  <audio id="bgm" autoplay loop>
+    <source src="Michishirube.mp3">
+  </audio>
+  
+<div class="sky">
+  <div class="stars"></div>
+</div>
+
+<div class="text-container">
+  <div class="paragraph">Happy Birthday, Zahra</div>
+  <div class="paragraph">You've lived for 20 years now, that's amazing.</div>
+  <div class="paragraph multiline center">
+    But remember that even adults are allowed to cry and complain sometimes.<br>
+    Whenever you’re falling down, remember that I am with you.<br>
+    <span class="credit">- Violet Evergarden -</span>
+  </div>
+  <div class="paragraph">May the days ahead be kinder to you,</div>
+  <div class="paragraph">and even if they aren’t, may your heart always be strong enough to face them.</div>
+  <div class="paragraph short">Don’t rush yourself.</div>
+  <div class="paragraph">Life is not a race, and you are allowed to grow at your own pace.</div>
+  <div class="paragraph">I pray that your steps are always guided, that your dreams find their way little by little,</div>
+  <div class="paragraph">and that happiness, no matter how small, never forgets how to return to you.</div>
+
+  <!-- Multiline 1 -->
+  <div class="paragraph multiline">
+    When you feel tired, may you find rest.<br>
+    When you feel lost, may you find direction.<br>
+    And when you feel alone, may you always remember<br>
+    that you are loved more than you realize.
+  </div>
+
+  <!-- Multiline 2 (BARU) -->
+  <div class="paragraph multiline">
+    Happy 20th birthday.<br>
+    May your future be filled with warmth, courage, and countless reasons to smile
+  </div>
+</div>
+
+<script>
+  const overlay = document.getElementById("startOverlay");
+  const bgm = document.getElementById("bgm");
+
+  overlay.addEventListener("click", () => {
+    /* nyalakan musik */
+    bgm.currentTime = 0;
+    bgm.play();
+
+    /* hilangkan overlay */
+    overlay.style.opacity = "0";
+    overlay.style.pointerEvents = "none";
+    setTimeout(() => overlay.remove(), 1200);
+  }, { once: true });
+
+
+  const paragraphs = document.querySelectorAll(".paragraph");
+  let currentDelay = 0;
+
+  paragraphs.forEach(para => {
+    let duration = 8000;
+
+    if (para.classList.contains("short")) {
+      duration = 3000;
+    }
+
+    if (para.classList.contains("multiline")) {
+      duration = 13000;
+    }
+
+    para.style.animationDuration = duration + "ms";
+    para.style.animationDelay = currentDelay + "ms";
+
+    setTimeout(() => {
+      para.classList.add("hidden");
+    }, currentDelay + duration);
+
+    currentDelay += duration;
+  });
+
+  /* ✅ NAVIGASI OTOMATIS KE ENDING */
+  setTimeout(() => {
+    window.location.href = "ending.html";
+  }, currentDelay);
+</script>
+
+
+</body>
+</html>
